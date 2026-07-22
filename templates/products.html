@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Products - {{ shop_name }}{% endblock %}
+{% block content %}
+
+<section class="page-header">
+  <h1>{{ active_category if active_category else "All products" }}</h1>
+</section>
+
+<section class="category-strip">
+  <a href="{{ url_for('products') }}" class="category-chip {% if not active_category %}active{% endif %}">All</a>
+  {% for cat in categories %}
+    <a href="{{ url_for('products') }}?category={{ cat }}"
+       class="category-chip {% if active_category == cat %}active{% endif %}">{{ cat }}</a>
+  {% endfor %}
+</section>
+
+<section class="section-block">
+  <div class="product-grid">
+    {% for product in products %}
+      <div class="product-card">
+        <a href="{{ url_for('product_detail', product_id=product.id) }}" class="product-image">{{ product.image_emoji }}</a>
+        <div class="product-info">
+          <span class="product-category">{{ product.category }}</span>
+          <a href="{{ url_for('product_detail', product_id=product.id) }}" class="product-name">{{ product.name }}</a>
+          <p class="product-desc">{{ product.description }}</p>
+          <p class="product-price">₹{{ "%.0f"|format(product.price) }}</p>
+          <form action="{{ url_for('add_to_cart', product_id=product.id) }}" method="POST">
+            <input type="hidden" name="quantity" value="1">
+            <button type="submit" class="btn btn-primary btn-small">Add to cart</button>
+          </form>
+        </div>
+      </div>
+    {% else %}
+      <p>No products found in this category yet.</p>
+    {% endfor %}
+  </div>
+</section>
+
+{% endblock %}

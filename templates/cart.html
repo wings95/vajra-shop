@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Your Cart - {{ shop_name }}{% endblock %}
+{% block content %}
+
+<section class="page-header">
+  <h1>Your cart</h1>
+</section>
+
+{% if items %}
+<section class="cart-section">
+  <table class="cart-table">
+    <thead>
+      <tr>
+        <th>Product</th>
+        <th>Price</th>
+        <th>Quantity</th>
+        <th>Subtotal</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for entry in items %}
+      <tr>
+        <td class="cart-product-cell">
+          <span class="cart-emoji">{{ entry.product.image_emoji }}</span>
+          {{ entry.product.name }}
+        </td>
+        <td>₹{{ "%.0f"|format(entry.product.price) }}</td>
+        <td>
+          <form action="{{ url_for('update_cart', product_id=entry.product.id) }}" method="POST" class="qty-form">
+            <input type="number" name="quantity" value="{{ entry.quantity }}" min="0" max="{{ entry.product.stock }}">
+            <button type="submit" class="btn btn-outline btn-small">Update</button>
+          </form>
+        </td>
+        <td>₹{{ "%.0f"|format(entry.subtotal) }}</td>
+        <td>
+          <form action="{{ url_for('remove_from_cart', product_id=entry.product.id) }}" method="POST">
+            <button type="submit" class="btn-remove">Remove</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="cart-summary">
+    <p class="cart-total">Total: ₹{{ "%.0f"|format(total) }}</p>
+    <a href="{{ url_for('checkout') }}" class="btn btn-primary">Proceed to checkout</a>
+  </div>
+</section>
+{% else %}
+<section class="empty-state">
+  <p>Your cart is empty.</p>
+  <a href="{{ url_for('products') }}" class="btn btn-primary">Browse products</a>
+</section>
+{% endif %}
+
+{% endblock %}
